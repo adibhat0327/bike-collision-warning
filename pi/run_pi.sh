@@ -13,6 +13,7 @@ if [ "$MODE" = "window" ]; then FIRST=--mute; else FIRST=--headless; fi
 ARGS=("$FIRST" --left "$LEFT" --right "$RIGHT" --hfov "$HFOV"
       --mount-left "$MOUNT_LEFT" --mount-right "$MOUNT_RIGHT"
       --model "$MODEL" --device cpu --hz "$HZ" --conf "$CONF"
+      --imgsz "${IMGSZ:-320}" --threads "${THREADS:-2}"
       --tau-warn "$TAU_WARN" --margin "$MARGIN"
       --log "logs/run_{time}.csv" --keep-logs 20)
 [ "$SWAP" = "1" ]    && ARGS+=(--swap)
@@ -20,5 +21,6 @@ ARGS=("$FIRST" --left "$LEFT" --right "$RIGHT" --hfov "$HFOV"
 [ "$IMU" = "1" ]     && ARGS+=(--imu --imu-axis "$IMU_AXIS" --imu-sign "$IMU_SIGN")
 [ -n "$HC05_MAC" ]   && ARGS+=(--bt "$HC05_MAC")
 
+export OMP_NUM_THREADS="${THREADS:-2}"     # also caps NCNN / numpy threads
 echo "Starting: collision_monitor.py ${ARGS[*]}"
 exec .venv-pi/bin/python collision_monitor.py "${ARGS[@]}"

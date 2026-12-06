@@ -74,6 +74,8 @@ DROP_AFTER = 0.5                # s  - forget tracks unseen this long
 DEBOUNCE = 2                    # passes a threat must hold before it counts
 HOLD = 0.3                      # s  - keep beeping after threat clears
 FRAME_W, FRAME_H = 640, 480
+CAM_FPS = 15                    # Linux/Pi: frames/s asked from each USB camera
+START_GAP = 2.0                 # s between starting cameras (avoids a power spike)
 
 # level -> (Hz, on ms, off ms), from the guide's alert table
 LEVELS = {0: (0, 0, 0), 1: (1800, 100, 500), 2: (2500, 100, 200), 3: (3200, 60, 60)}
@@ -141,6 +143,9 @@ class Source:
             # MJPEG: two uncompressed 640x480 streams don't fit on one USB 2 bus
             self.cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*"MJPG"))
             self.cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
+            # the loop only uses ~10 frames/s: asking the camera for 15 instead
+            # of 30 halves the USB traffic and JPEG decoding on the Pi
+            self.cap.set(cv2.CAP_PROP_FPS, CAM_FPS)
         else:
             self.cap = cv2.VideoCapture(int(spec) if spec.isdigit() else spec)
         if self.kind == "cam":
@@ -725,6 +730,7 @@ def main():
     ap.add_argument("--swap", action="store_true", help="swap which camera is left and right")
     ap.add_argument("--model", default="yolo11n.pt", help="YOLO weights (nano by default)")
     ap.add_argument("--imgsz", type=int, default=320, help="YOLO input size (guide: 320)")
+    ap.add_argument("--threads", type=int, default=2, help="CPU threads for YOLO on the Pi")
     ap.add_argument("--conf", type=float, default=0.5, help="detection confidence threshold")
     ap.add_argument("--min-box", type=float, default=MIN_BOX,
                     help="ignore boxes smaller than this fraction of the frame (background); 0 = off")
@@ -766,6 +772,10 @@ def main():
         return
 
     import torch
+    if sys.platform.startswith("linux"):
+        # leave CPU for the desktop / camera drivers; 4 busy cores = hot Pi
+        torch.set_num_threads(max(1, args.threads))
+        cv2.setNumThreads(1)
     device = args.device or ("mps" if torch.backends.mps.is_available() else
                              "cuda" if torch.cuda.is_available() else "cpu")
     classes = VEHICLES if args.no_people else [PERSON] + VEHICLES
@@ -786,6 +796,10 @@ def main():
                                      ("R", right_spec, args.mount_right, args.calib_right)):
         if str(spec[0]).lower() == "none":
             continue
+        if sources and not sources[next(iter(sources))].is_file:
+            # start cameras one after another: two cameras + YOLO powering up
+            # at the same instant can brown out a Pi on a marginal supply
+            time.sleep(START_GAP)
         sources[side] = Source(*spec)
         cams[side] = Camera(mount, args.hfov, calib)
         models[side] = YOLO(args.model, task="detect")   # one per camera: own tracker memory
