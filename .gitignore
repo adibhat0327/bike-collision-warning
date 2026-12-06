@@ -1,0 +1,8 @@
+.venv/
+.venv-pi/
+__pycache__/
+logs/
+*.csv
+last_run.txt
+yolo11n_ncnn_model/
+.DS_Store

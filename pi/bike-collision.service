@@ -1,0 +1,17 @@
+[Unit]
+Description=Bike collision warning (cameras -> YOLO -> helmet over Bluetooth)
+After=bluetooth.target
+Wants=bluetooth.target
+
+[Service]
+Type=simple
+User=__USER__
+WorkingDirectory=__DIR__
+ExecStart=__DIR__/pi/run_pi.sh
+Restart=always
+RestartSec=3
+Environment=PYTHONUNBUFFERED=1
+Nice=-5
+
+[Install]
+WantedBy=multi-user.target
