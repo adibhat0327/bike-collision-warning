@@ -20,9 +20,9 @@ sudo -u "$USER_NAME" python3 -m venv --system-site-packages "$DIR/.venv-pi"
 PIP="$DIR/.venv-pi/bin/pip"
 sudo -u "$USER_NAME" "$PIP" install --upgrade pip
 sudo -u "$USER_NAME" "$PIP" install ultralytics pyserial smbus2 ncnn
-# no screen: swap the GUI build of OpenCV for the headless one
-sudo -u "$USER_NAME" "$PIP" uninstall -y opencv-python || true
-sudo -u "$USER_NAME" "$PIP" install opencv-python-headless
+# keep the GUI build of OpenCV so test mode can show the monitor window
+sudo -u "$USER_NAME" "$PIP" uninstall -y opencv-python-headless || true
+sudo -u "$USER_NAME" "$PIP" install --force-reinstall --no-deps opencv-python
 
 echo "== Convert YOLO to NCNN (much faster on the Pi CPU)"
 cd "$DIR"
@@ -42,5 +42,8 @@ systemctl enable bike-collision.service
 systemctl restart bike-collision.service
 
 echo
+sudo -u "$USER_NAME" "$DIR/pi/make_desktop_shortcuts.sh" || true
+
 echo "Done. Next: power the helmet and run   sudo ./pi/pair_hc05.sh"
+echo "Testing with a screen:  ./pi/test_mode.sh   (back to automatic: ./pi/ride_mode.sh)"
 echo "Watch it run:   journalctl -u bike-collision -f"

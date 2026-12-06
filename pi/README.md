@@ -17,7 +17,7 @@ You need a keyboard-free way into the Pi **once**, for setup: Wi-Fi + SSH from y
 ## 1. Flash the SD card (on the Mac)
 
 1. Install **Raspberry Pi Imager** (raspberrypi.com/software).
-2. Choose **Raspberry Pi 5** → **Raspberry Pi OS Lite (64-bit)** (no desktop needed) → your SD card.
+2. Choose **Raspberry Pi 5** → **Raspberry Pi OS (64-bit)** with desktop (so you can use test mode with a screen; Lite also works for riding only) → your SD card.
 3. Click **Edit settings** before writing:
    - Hostname: `bikepi`
    - Username: `bike`, and a password of your choice
@@ -85,6 +85,22 @@ Unplug the Ethernet/keyboard/whatever: from now on the Pi needs only power. On e
 If a camera unplugs or freezes, the Pi **stops sending**, so the helmet goes back to the link-lost beeps. Silence only ever means "running and clear".
 
 Walk straight at each camera: the matching side should beep. If the sides are backwards, set `SWAP=1` in `pi/config.env` (or swap the two USB plugs).
+
+## Testing with a screen (monitor window on the Pi)
+
+While you're still testing, plug a screen, keyboard and mouse into the Pi (Raspberry Pi OS **with desktop**), open a terminal and run:
+```bash
+cd ~/bike && ./pi/test_mode.sh
+```
+This stops the background service, **turns off start-at-boot**, and opens the same monitor window as on the Mac: both cameras, boxes, verdicts, levels, and the packet going to the helmet. Press `q` in the window to close it.
+
+When you're done testing and want it to run by itself at every boot again:
+```bash
+cd ~/bike && ./pi/ride_mode.sh
+```
+`install.sh` also puts **"Bike - Test mode"** and **"Bike - Ride mode"** icons on the desktop that do the same thing.
+
+If the Pi's desktop ever feels frozen because the service is busy, press `Ctrl+Alt+F2`, log in, and run `sudo systemctl disable --now bike-collision`. Then press `Ctrl+Alt+F7` to go back to the desktop. (The service now runs at a lower priority than the desktop, so this shouldn't happen any more.)
 
 ## Changing settings
 
