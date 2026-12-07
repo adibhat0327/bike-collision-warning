@@ -2,15 +2,18 @@
 # Started by systemd (bike-collision.service) at boot. Reads pi/config.env.
 #   ./pi/run_pi.sh          headless (what the service runs)
 #   ./pi/run_pi.sh window   with the live monitor window on the Pi's screen
+#   Override any config.env setting for one run, e.g.  RIGHT=none HZ=5 ./pi/run_pi.sh window
 MODE="${1:-headless}"
 cd "$(dirname "$0")/.."
+KEEP=$(export -p)                      # settings given on the command line win over config.env
 set -a; source pi/config.env; set +a
+eval "$KEEP"
 
 MODEL=yolo11n.pt
 [ -d yolo11n_ncnn_model ] && MODEL=yolo11n_ncnn_model     # ~3x faster on the Pi CPU
 
 if [ "$MODE" = "window" ]; then FIRST=--mute; else FIRST=--headless; fi
-ARGS=("$FIRST" --left "$LEFT" --right "$RIGHT" --hfov "$HFOV"
+ARGS=("$FIRST" --left "$LEFT" --right "${RIGHT:-none}" --hfov "$HFOV"
       --mount-left "$MOUNT_LEFT" --mount-right "$MOUNT_RIGHT"
       --model "$MODEL" --device cpu --hz "$HZ" --conf "$CONF"
       --imgsz "${IMGSZ:-320}" --threads "${THREADS:-2}"
