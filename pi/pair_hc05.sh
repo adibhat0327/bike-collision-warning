@@ -41,6 +41,7 @@ expect eof
 EXP
 
 sed -i "s|^HC05_MAC=.*|HC05_MAC=$MAC|" "$DIR/pi/config.env"
+chown --reference="$DIR/pi" "$DIR/pi/config.env"   # keep it editable without sudo
 echo "Saved HC05_MAC=$MAC in pi/config.env"
 systemctl restart bike-collision.service 2>/dev/null && echo "Restarted bike-collision service." || true
-echo "The helmet should stop its link-lost chirp within ~30 s."
+echo "Now test it:  python3 pi/helmet_test.py"
