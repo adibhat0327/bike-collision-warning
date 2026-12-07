@@ -16,7 +16,8 @@ Two side-facing cameras on the bike watch for vehicles on a collision course. Th
 | `collision_monitor.py` | The whole detection pipeline: YOLO tracking → bearing and looming → collision test → alert level → helmet packet. Runs headless on the Pi, or with a live monitor window on a Mac. |
 | `yolo11n.pt` | YOLO nano weights (the Pi installer converts them to NCNN for speed). |
 | `pi/` | Raspberry Pi setup: `install.sh`, start-at-boot service, `config.env` settings, HC-05 pairing. **Start with [`pi/README.md`](pi/README.md).** |
-| `helmet/helmet.ino` | Arduino Nano helmet sketch (HC-05 + 2 passive buzzers, failsafe beeps). |
+| `helmet/helmet_uno/helmet_uno.ino` | **Helmet sketch in use:** Arduino Uno + HC-05 + 2 active buzzers (D7 left, D8 right) + RGB status LED. |
+| `helmet/helmet.ino` | Alternative helmet sketch for a Nano with 2 passive buzzers (D5/D6). |
 | `mac/` | Double-click launchers for the Mac monitor (two cameras / one camera). |
 | `CLAUDE_HANDOFF.md` | Notes for whoever (or whichever Claude) sets this up next: hardware, design decisions, what is and isn't tested. |
 

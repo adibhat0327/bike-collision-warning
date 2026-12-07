@@ -15,12 +15,12 @@ LEVELS = {0: (0, 0, 0), 1: (1800, 100, 500), 2: (2500, 100, 200), 3: (3200, 60, 
 
 STEPS = [  # (left level, right level, seconds, what you should hear)
     (0, 0, 3, "SILENCE (link up, all clear)"),
-    (1, 0, 4, "LEFT ear: slow low beeps (level 1)"),
-    (2, 0, 4, "LEFT ear: faster, higher beeps (level 2)"),
-    (3, 0, 4, "LEFT ear: rapid high beeps (level 3)"),
-    (0, 1, 4, "RIGHT ear: slow low beeps (level 1)"),
-    (0, 2, 4, "RIGHT ear: faster, higher beeps (level 2)"),
-    (0, 3, 4, "RIGHT ear: rapid high beeps (level 3)"),
+    (1, 0, 4, "LEFT ear: slow beeps (level 1)"),
+    (2, 0, 4, "LEFT ear: faster beeps (level 2)"),
+    (3, 0, 4, "LEFT ear: rapid beeps (level 3)"),
+    (0, 1, 4, "RIGHT ear: slow beeps (level 1)"),
+    (0, 2, 4, "RIGHT ear: faster beeps (level 2)"),
+    (0, 3, 4, "RIGHT ear: rapid beeps (level 3)"),
     (2, 2, 4, "BOTH ears alternating (level 2)"),
     (0, 0, 3, "SILENCE again"),
 ]
