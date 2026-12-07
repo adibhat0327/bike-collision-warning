@@ -21,7 +21,7 @@ STEPS = [  # (left level, right level, seconds, what you should hear)
     (0, 1, 4, "RIGHT ear: slow beeps (level 1)"),
     (0, 2, 4, "RIGHT ear: faster beeps (level 2)"),
     (0, 3, 4, "RIGHT ear: rapid beeps (level 3)"),
-    (2, 2, 4, "BOTH ears alternating (level 2)"),
+    (2, 2, 4, "BOTH ears (level 2)"),
     (0, 0, 3, "SILENCE again"),
 ]
 
